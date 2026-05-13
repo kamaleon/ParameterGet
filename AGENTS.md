@@ -67,7 +67,7 @@ Observação: `formatInput` não possui validação explícita para valores desc
 - `build.sh`: compila binários para `darwin`, `linux` e `windows`, incluindo `darwin/arm64` para Apple Silicon.
 - `Makefile`: delega `make build` para `bash build.sh`.
 - `bin/`: binários versionados usados como artefatos de distribuição.
-- `.github/workflows/build-binaries.yml`: recompila binários em pushes para `main` e commita alterações geradas.
+- `.github/workflows/build-binaries.yml`: recompila binários com matrix `GOOS`/`GOARCH` em pushes para `main` e commita alterações geradas.
 - `LICENSE`: licença MIT herdada do projeto original.
 
 O projeto possui `go.mod` com dependência em `github.com/aws/aws-sdk-go`. O `go.sum` pode ser gerado por `go mod tidy` ou pelo workflow de build ao resolver dependências.

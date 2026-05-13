@@ -228,12 +228,11 @@ Antes de atualizar binarios em `bin/`, registre a versao de Go usada, o comando 
 
 O workflow `.github/workflows/build-binaries.yml` roda em pushes para a branch `main` e tambem pode ser executado manualmente por `workflow_dispatch`.
 
-Ele executa:
+Ele possui tres jobs:
 
-```sh
-go mod tidy
-make build
-```
+- `prepare`: executa `go mod tidy` e publica `go.mod`/`go.sum` como artefato.
+- `build`: usa matrix por `GOOS`/`GOARCH` para compilar cada binario em paralelo.
+- `commit`: baixa os artefatos, valida os binarios esperados e faz um unico commit quando ha mudancas.
 
 Se os binarios ou arquivos de modulo mudarem, a action faz commit automatico com a mensagem:
 

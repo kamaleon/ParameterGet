@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  prepare:
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
 
@@ -35,8 +35,95 @@ jobs:
       - name: Resolve dependencies
         run: go mod tidy
 
+      - name: Upload module files
+        uses: actions/upload-artifact@v4
+        with:
+          name: go-mod-files
+          path: |
+            go.mod
+            go.sum
+          if-no-files-found: error
+
+  build:
+    needs: prepare
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goos: darwin
+            goarch: amd64
+            output: aws-env-darwin-amd64
+          - goos: darwin
+            goarch: arm64
+            output: aws-env-darwin-arm64
+          - goos: linux
+            goarch: "386"
+            output: aws-env-linux-386
+          - goos: linux
+            goarch: amd64
+            output: aws-env-linux-amd64
+          - goos: windows
+            goarch: "386"
+            output: aws-env-windows-386
+          - goos: windows
+            goarch: amd64
+            output: aws-env-windows-amd64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download module files
+        uses: actions/download-artifact@v4
+        with:
+          name: go-mod-files
+          path: .
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+          cache: false
+
       - name: Build binaries
-        run: make build
+        run: |
+          mkdir -p dist
+          CGO_ENABLED=0 GOOS=${{ matrix.goos }} GOARCH=${{ matrix.goarch }} \
+            go build -v -o dist/${{ matrix.output }} ./aws-env.go
+
+      - name: Upload binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: binary-${{ matrix.output }}
+          path: dist/${{ matrix.output }}
+          if-no-files-found: error
+
+  commit:
+    needs:
+      - prepare
+      - build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download module files
+        uses: actions/download-artifact@v4
+        with:
+          name: go-mod-files
+          path: .
+
+      - name: Download binaries
+        uses: actions/download-artifact@v4
+        with:
+          pattern: binary-*
+          path: bin
+          merge-multiple: true
 
       - name: Validate expected binaries
         run: |
