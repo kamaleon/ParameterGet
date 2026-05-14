@@ -64,6 +64,9 @@ jobs:
           - goos: linux
             goarch: amd64
             output: aws-env-linux-amd64
+          - goos: linux
+            goarch: arm64
+            output: aws-env-linux-arm64
           - goos: windows
             goarch: "386"
             output: aws-env-windows-386
@@ -131,6 +134,7 @@ jobs:
           test -f bin/aws-env-darwin-arm64
           test -f bin/aws-env-linux-386
           test -f bin/aws-env-linux-amd64
+          test -f bin/aws-env-linux-arm64
           test -f bin/aws-env-windows-386
           test -f bin/aws-env-windows-amd64
 
